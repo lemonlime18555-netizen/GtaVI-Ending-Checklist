@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA 6 Endings Checklist</title>
+<style>
+  :root {
+    --bg: #0f1020; --card: #1a1b33; --text: #f2f2f8; --muted: #a3a4c2;
+    --accent: #ff4fa3; --good: #3ddc97; --warn: #ffc857; --line: #2c2e52;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 1.8rem; }
+  h2 { margin: 28px 0 2px; font-size: 1.15rem; }
+  .tiernote { color: var(--muted); margin: 0 0 10px; font-size: .9rem; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
+  .bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--warn)); transition: width .25s; }
+  .stats { display: flex; justify-content: space-between; margin: 8px 0 16px; color: var(--muted); font-size: .9rem; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  button, .toggle {
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+    padding: 8px 12px; border-radius: 8px; font: inherit; font-size: .9rem; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px; margin-bottom: 10px;
+  }
+  .item.done { opacity: .6; }
+  .item.done .name { text-decoration: line-through; }
+  .item input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+  .num { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .name { font-weight: 700; }
+  .how { color: var(--muted); margin: 4px 0 0; font-size: .93rem; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+         padding: 2px 8px; border-radius: 99px; margin-left: 8px; vertical-align: middle; border: 1px solid; }
+  .tag.epilogue { color: var(--warn); }
+  .tag.ending { color: var(--good); }
+  .rm { margin-left: auto; flex: none; padding: 2px 8px; }
+  .lockout {
+    background: #2a1d33; border: 1px solid var(--accent); border-radius: 12px;
+    padding: 12px 14px; margin: 16px 0 0; font-size: .93rem;
+  }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 28px; }
+  summary { cursor: pointer; font-weight: 600; }
+  form { display: grid; gap: 8px; margin-top: 12px; }
+  input[type=text], textarea, select {
+    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font: inherit;
+  }
+  .note { color: var(--muted); font-size: .85rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GTA 6 Endings Checklist</h1>
+  <p class="sub">Spoilers ahead. Ordered easiest to hardest. Progress saves in this browser, even after you close it.</p>
+
+  <div class="bar"><div id="fill"></div></div>
+  <div class="stats"><span id="count"></span><span id="pct"></span></div>
+
+  <div class="tools">
+    <label class="toggle"><input type="checkbox" id="hideDone"> Hide completed</label>
+    <button id="reset" type="button">Reset progress</button>
+  </div>
+
+  <div class="lockout">
+    <strong>Lockout tip:</strong> unlock all the Professional/Hardened endings
+    (#9 to #12, #15, #16) <em>before</em> raising your Criminal Profile to Psycho/Irredeemable.
+    Reaching Irredeemable is permanent on that save file.
+  </div>
+
+  <div id="list"></div>
+
+  <details>
+    <summary>Add an ending</summary>
+    <form id="addForm">
+      <input type="text" id="addName" placeholder="Ending name" required>
+      <textarea id="addHow" rows="3" placeholder="How to get it" required></textarea>
+      <select id="addTag">
+        <option value="ending">Ending</option>
+        <option value="epilogue">Epilogue</option>
+      </select>
+      <button type="submit">Add</button>
+    </form>
+  </details>
+
+  <p class="note">
+    Rockstar hasn't published an official ending list and guides disagree on the names and routes.
+    Edit the <code>ENDINGS</code> array in this file if you find a correction.
+  </p>
+</main>
+
+<script>
+/* ---------- EDIT THIS LIST ---------- */
+const TIERS = {
+  1: { title: "Tier 1: Easiest", note: "Any Criminal Profile, $0 savings. Only dialogue/action choices in Protective Custody and your relationship status before starting." },
+  2: { title: "Tier 2: Easy to Moderate", note: "Specific Criminal Profile required, $0 savings." },
+  3: { title: "Tier 3: Moderate", note: "$500,000+ savings and a low Criminal Profile." },
+  4: { title: "Tier 4: Hardest", note: "$2,000,000 in BuckMe! Family Savings before the finale. The last two also need a clean profile (Professional or Hardened)." }
+};
+
+const ENDINGS = [
+  { n: 1, tier: 1, tag: "ending", name: "Bonnie & Clyde",
+    how: "Stay Together (Crazy in Love 3/4 or Hot Together 4/4), shoot Méndez, then choose No Surrender." },
+  { n: 2, tier: 1, tag: "ending", name: "Suicidal Tendencies",
+    how: "Break Up (Partners in Crime or Running on Empty), shoot Méndez, then choose Defend Jason." },
+  { n: 3, tier: 1, tag: "ending", name: "Sacrificial Lamb",
+    how: "Break Up, shoot Méndez, then choose Stay Down." },
+  { n: 4, tier: 1, tag: "epilogue", name: "2 Years Later",
+    how: "Trigger Bonnie & Clyde or Suicidal Tendencies with under $2,000,000 saved." },
+  { n: 5, tier: 1, tag: "epilogue", name: "Grand Theft Auto. Again.",
+    how: "Trigger Sacrificial Lamb with under $2,000,000 saved and a Hardened or Psycho Criminal Profile." },
+
+  { n: 6, tier: 2, tag: "ending", name: "Dead Fish",
+    how: "Have a Violent, Psycho, or Irredeemable Criminal Profile, Stay Together, shoot Méndez, then choose Swim for It. Easy to trigger accidentally, but hard to undo if you haven't unlocked the Professional endings yet." },
+  { n: 7, tier: 2, tag: "ending", name: "Swamp Ending",
+    how: "Have any Criminal Profile above Professional (so Jason doesn't shoot automatically). Do not shoot Méndez, wait about 15 seconds, then pick Take Deal." },
+  { n: 8, tier: 2, tag: "epilogue", name: "Elevated Corruption",
+    how: "Unlocks automatically with the Swamp Ending (any savings)." },
+  { n: 9, tier: 2, tag: "ending", name: "Busted",
+    how: "Keep a Professional or Hardened Criminal Profile for both characters, Stay Together, shoot Méndez, choose Swim for It, then press Exit (Triangle on PS5)." },
+  { n: 10, tier: 2, tag: "epilogue", name: "Bittersweet Future",
+    how: "Trigger Busted with under $2,000,000 saved." },
+
+  { n: 11, tier: 3, tag: "ending", name: "Separate Ways",
+    how: "Keep a Professional or Hardened Criminal Profile and save at least $500,000. Break Up, shoot Méndez, then tell Jason to Flee." },
+  { n: 12, tier: 3, tag: "epilogue", name: "A Way Out",
+    how: "Trigger Separate Ways with $500,000 to $1,999,999 saved." },
+
+  { n: 13, tier: 4, tag: "epilogue", name: "A Secured Future",
+    how: "Save $2,000,000+, then trigger Bonnie & Clyde, Dead Fish, or Suicidal Tendencies." },
+  { n: 14, tier: 4, tag: "epilogue", name: "Moving on to Liberty City / Family Future",
+    how: "Save $2,000,000+, then trigger Sacrificial Lamb." },
+  { n: 15, tier: 4, tag: "epilogue", name: "A New Beginning",
+    how: "Save $2,000,000+ with a Professional or Hardened profile, then trigger Separate Ways." },
+  { n: 16, tier: 4, tag: "epilogue", name: "Happily Ever After",
+    how: "Save $2,000,000+ with a Professional or Hardened profile, then trigger Busted." }
+].map(e => Object.assign(e, { id: "e" + e.n }));
+/* ------------------------------------ */
+
+const KEY_DONE = "gta6-endings-done-v2";
+const KEY_CUSTOM = "gta6-endings-custom-v2";
+const KEY_HIDE = "gta6-endings-hide-v2";
+
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+let done = load(KEY_DONE, {});
+let custom = load(KEY_CUSTOM, []);
+let hideDone = load(KEY_HIDE, false);
+
+const TAG_LABEL = { ending: "Ending", epilogue: "Epilogue" };
+const listEl = document.getElementById("list");
+
+function all() { return ENDINGS.concat(custom); }
+
+function makeRow(e) {
+  const row = document.createElement("div");
+  row.className = "item" + (done[e.id] ? " done" : "");
+
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = !!done[e.id];
+  cb.setAttribute("aria-label", "Mark " + e.name + " as done");
+  cb.addEventListener("change", () => {
+    if (cb.checked) done[e.id] = true; else delete done[e.id];
+    save(KEY_DONE, done);
+    render();
+  });
+
+  const body = document.createElement("div");
+  const name = document.createElement("div");
+  name.className = "name";
+  if (e.n) {
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = e.n + ".";
+    name.appendChild(num);
+  }
+  name.appendChild(document.createTextNode(e.name));
+  const tag = document.createElement("span");
+  tag.className = "tag " + e.tag;
+  tag.textContent = TAG_LABEL[e.tag] || e.tag;
+  name.appendChild(tag);
+  const how = document.createElement("p");
+  how.className = "how";
+  how.textContent = e.how;
+  body.append(name, how);
+  row.append(cb, body);
+
+  if (e.custom) {
+    const rm = document.createElement("button");
+    rm.className = "rm";
+    rm.type = "button";
+    rm.textContent = "✕";
+    rm.title = "Remove";
+    rm.addEventListener("click", () => {
+      custom = custom.filter(c => c.id !== e.id);
+      delete done[e.id];
+      save(KEY_CUSTOM, custom);
+      save(KEY_DONE, done);
+      render();
+    });
+    row.appendChild(rm);
+  }
+  return row;
+}
+
+function addHeader(title, note) {
+  const h = document.createElement("h2");
+  h.textContent = title;
+  listEl.appendChild(h);
+  if (note) {
+    const p = document.createElement("p");
+    p.className = "tiernote";
+    p.textContent = note;
+    listEl.appendChild(p);
+  }
+}
+
+function render() {
+  listEl.innerHTML = "";
+  const visible = e => !(hideDone && done[e.id]);
+
+  [1, 2, 3, 4].forEach(t => {
+    const rows = ENDINGS.filter(e => e.tier === t && visible(e));
+    if (!rows.length) return;
+    addHeader(TIERS[t].title, TIERS[t].note);
+    rows.forEach(e => listEl.appendChild(makeRow(e)));
+  });
+
+  const extra = custom.filter(visible);
+  if (extra.length) {
+    addHeader("Your additions", "");
+    extra.forEach(e => listEl.appendChild(makeRow(e)));
+  }
+
+  const items = all();
+  const total = items.length;
+  const n = items.filter(e => done[e.id]).length;
+  const pct = total ? Math.round((n / total) * 100) : 0;
+  document.getElementById("count").textContent = n + " / " + total + " endings";
+  document.getElementById("pct").textContent = pct + "%";
+  document.getElementById("fill").style.width = pct + "%";
+}
+
+document.getElementById("hideDone").checked = hideDone;
+document.getElementById("hideDone").addEventListener("change", ev => {
+  hideDone = ev.target.checked;
+  save(KEY_HIDE, hideDone);
+  render();
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (confirm("Clear all checkmarks?")) {
+    done = {};
+    save(KEY_DONE, done);
+    render();
+  }
+});
+
+document.getElementById("addForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const name = document.getElementById("addName").value.trim();
+  const how = document.getElementById("addHow").value.trim();
+  const tag = document.getElementById("addTag").value;
+  if (!name || !how) return;
+  custom.push({ id: "custom-" + Date.now(), name, how, tag, custom: true });
+  save(KEY_CUSTOM, custom);
+  ev.target.reset();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
