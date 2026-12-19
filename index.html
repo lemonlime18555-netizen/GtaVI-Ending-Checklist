@@ -1,0 +1,86 @@
+
+const defaultEndings = [
+  {
+    id: 1,
+    name: "Bonnie & Clyde",
+    description: "Stay Together (Crazy in Love 3/4 or Hot Together 4/4) → Shoot Méndez → Choose No Surrender."
+  },
+  {
+    id: 2,
+    name: "Suicidal Tendencies",
+    description: "Break Up (Partners in Crime or Running on Empty) → Shoot Méndez → Choose Defend Jason."
+  },
+  {
+    id: 3,
+    name: "Sacrificial Lamb",
+    description: "Break Up → Shoot Méndez → Choose Stay Down."
+  },
+  {
+    id: 4,
+    name: "2 Years Later",
+    description: "Trigger Bonnie & Clyde or Suicidal Tendencies with under $2,000,000 saved."
+  },
+  {
+    id: 5,
+    name: "Grand Theft Auto. Again.",
+    description: "Trigger Sacrificial Lamb with under $2,000,000 saved and a Hardened/Psycho Criminal Profile."
+  },
+  {
+    id: 6,
+    name: "Dead Fish",
+    description: "Have a Violent, Psycho, or Irredeemable Criminal Profile → Stay Together → Shoot Méndez → Choose Swim for It."
+  },
+  {
+    id: 7,
+    name: "Swamp Ending",
+    description: "Have a Criminal Profile above Professional → Do not shoot Méndez → Wait approximately 15 seconds → Choose Take Deal."
+  },
+  {
+    id: 8,
+    name: "Elevated Corruption",
+    description: "Automatically unlocks with the Swamp Ending, regardless of savings."
+  },
+  {
+    id: 9,
+    name: "Busted",
+    description: "Maintain a Professional or Hardened Criminal Profile for both characters → Stay Together → Shoot Méndez → Choose Swim for It → Press Exit (Triangle on PS5)."
+  },
+  {
+    id: 10,
+    name: "Bittersweet Future",
+    description: "Trigger Busted with under $2,000,000 saved."
+  },
+  {
+    id: 11,
+    name: "Separate Ways",
+    description: "Maintain a Professional or Hardened Criminal Profile → Save at least $500,000 → Break Up → Shoot Méndez → Tell Jason to Flee."
+  },
+  {
+    id: 12,
+    name: "A Way Out",
+    description: "Trigger Separate Ways with $500,000–$1,999,999 saved."
+  },
+  {
+    id: 13,
+    name: "A Secured Future",
+    description: "Save $2,000,000 or more → Trigger Bonnie & Clyde, Dead Fish, or Suicidal Tendencies."
+  },
+  {
+    id: 14,
+    name: "Moving on to Liberty City / Family Future",
+    description: "Save $2,000,000 or more → Trigger Sacrificial Lamb."
+  },
+  {
+    id: 15,
+    name: "A New Beginning",
+    description: "Save $2,000,000 or more + Professional/Hardened Criminal Profile → Trigger Separate Ways."
+  },
+  {
+    id: 16,
+    name: "Happily Ever After",
+    description: "Save $2,000,000 or more + Professional/Hardened Criminal Profile → Trigger Busted."
+  }
+].map(ending => ({
+  ...ending,
+  completed: false
+}));
